@@ -201,7 +201,7 @@ function render(){
  var h='';
  ["VB","NF","CH","PS","SF","NN","HM","PQ","WB","YT"].forEach(function(z){
   if(area!="ALL"&&area!=z)return;
-  var items=[],live=day==tday();R.forEach(function(x,i){if(x.z==z&&x.d[day])items.push({on:live&&liveNow(x.d[day]),h:card(x,i,x.d[day])})});items=items.filter(function(o){return o.on}).concat(items.filter(function(o){return!o.on})).map(function(o){return o.h});
+  var items=[],live=day==tday();R.forEach(function(x,i){if(x.z==z&&x.d[day])items.push({on:live&&liveNow(x.d[day]),n:x.n,h:card(x,i,x.d[day])})});items=items.filter(function(o){return o.on}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).concat(items.filter(function(o){return!o.on})).map(function(o){return o.h});
   h+='<h2>'+ZN[z]+' · '+FULL[day]+'</h2>'+(items.length?'<div class="grid">'+items.join("")+'</div>':'<div class="empty">'+(R.some(function(x){return x.z==z})?'No confirmed specials for this day.':'No confirmed happy hours here yet. Know one? Use “Add a restaurant” at the bottom.')+'</div>');
  });
  var w=[];WG.forEach(function(x,i){if(area=="ALL"||area==x.z)w.push(card(x,"w"+i,"Days and times not posted"))});
