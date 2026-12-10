@@ -34,6 +34,9 @@ h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:upperc
 .nm{font-weight:800;font-size:20px;letter-spacing:-.01em}
 .loc{font-size:13px;color:var(--muted)}
 .time{color:var(--time);font-weight:700;font-size:15px}
+.now{display:inline-block;margin-left:8px;color:#c62828;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;animation:nowp 1.6s ease-in-out infinite}
+@keyframes nowp{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.now{animation:none}}
 .pv{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rt{font-size:13px;font-weight:700;margin-top:auto}
 .empty{color:var(--muted);padding:12px 0}
@@ -189,7 +192,11 @@ var day=D[(new Date().getDay()+6)%7],area="ALL",ZN={VB:"Virginia Beach",NF:"Norf
 function photo(x){return'<div class="ph" style="'+grad(x.n)+'">'+esc(ini(x.n))+'</div>'}
 function gq(x){var n=x.n.replace(/\s*\(.*?\)/g,"");return x.g[2]||(x.a.toLowerCase().indexOf(n.toLowerCase().slice(0,6))==0?x.a:n+", "+x.a)}
 function badge(x){return x.g?'<span class="gr" role="link" tabindex="0" data-g="'+esc(maplink(gq(x)))+'" title="'+esc(x.g[1])+' Google reviews">★ '+x.g[0]+'</span>':''}
-function card(x,id,time){return'<button class="card" data-i="'+id+'">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+'<div class="time">'+esc(time)+'</div><div class="pv">'+esc(x.s[0])+'</div></div>'+badge(x)+'</button>'}
+function tday(){return D[(new Date().getDay()+6)%7]}
+function hm(h,m,ap){h=+h;m=+(m||0);ap=(ap||"").toUpperCase();if(ap=="PM"&&h<12)h+=12;if(ap=="AM"&&h==12)h=0;return h*60+m}
+function liveNow(t){if(!t)return false;var n=new Date(),c=n.getHours()*60+n.getMinutes();if(/all day/i.test(t))return true;var re=/(\d{1,2})(?::(\d\d))?\s*(AM|PM)?\s*[–-]\s*(close|\d{1,2})(?::(\d\d))?\s*(AM|PM)?/gi,m;while((m=re.exec(t))){var sa=m[3]||m[6]||"PM",ea=m[6]||m[3]||"PM",s=hm(m[1],m[2],sa),e=/close/i.test(m[4])?1440:hm(m[4],m[5],ea);if(!m[3]&&s>e&&ea=="PM")s=hm(m[1],m[2],"AM");if(e<=s)e+=1440;if(c>=s&&c<e)return true}return false}
+function nowTag(){return'<span class="now" title="Happening now">🚨 Now</span>'}
+function card(x,id,time){return'<button class="card" data-i="'+id+'">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+'<div class="time">'+esc(time)+(day==tday()&&liveNow(time)?nowTag():'')+'</div><div class="pv">'+esc(x.s[0])+'</div></div>'+badge(x)+'</button>'}
 function render(){
  var h='';
  ["VB","NF","CH","PS","SF","NN","HM","PQ","WB","YT"].forEach(function(z){
@@ -206,7 +213,7 @@ function render(){
 function open_(id){
  var w=String(id)[0]=="w",x=w?WG[id.slice(1)]:R[id],sch="";
  if(!w){var g=[];D.forEach(function(k){var v=x.d[k],l=g[g.length-1];if(!v)return;if(l&&l.v==v&&D.indexOf(l.b)==D.indexOf(k)-1)l.b=k;else g.push({a:k,b:k,v:v})});
-  sch='<ul class="sched">'+g.map(function(r){var lb=r.a==r.b?FULL[r.a]:(r.a=="Mon"&&r.b=="Sun"?"Every day":FULL[r.a]+"–"+FULL[r.b]);return'<li><b>'+lb+'</b><span>'+esc(r.v)+'</span></li>'}).join("")+'</ul>'}
+  sch='<ul class="sched">'+g.map(function(r){var lb=r.a==r.b?FULL[r.a]:(r.a=="Mon"&&r.b=="Sun"?"Every day":FULL[r.a]+"–"+FULL[r.b]);var td=D.indexOf(tday()),on=td>=D.indexOf(r.a)&&td<=D.indexOf(r.b)&&liveNow(r.v);return'<li><b>'+lb+'</b><span>'+esc(r.v)+(on?nowTag():'')+'</span></li>'}).join("")+'</ul>'}
  document.getElementById("sheet").innerHTML=photo(x)+'<div class="in"><h3>'+esc(x.n)+'</h3><div class="meta">'+esc((x.l?x.l+" · ":"")+x.a.replace(/, (Virginia Beach|Norfolk|Chesapeake|Newport News|Hampton|Williamsburg)( VA)?$/,""))+'</div><div class="sp"><b>Specials</b><ul>'+x.s.map(function(t){return'<li>'+esc(t)+'</li>'}).join("")+'</ul></div>'+sch+(x.o?'<div class="meta">'+esc(x.o)+'</div>':'')+'</div><div class="btns"><a class="btn" target="_blank" rel="noopener" href="'+maplink(x.a)+'">Open in Maps</a>'+(x.m?'<a class="btn alt" target="_blank" rel="noopener" href="'+x.m+'">Menu</a>':'')+''+(x.ph?'<a class="btn alt" href="tel:'+x.ph.replace(/\D/g,"")+'">Call</a>':'')+'<button class="btn alt" id="x">Close</button></div>';
  document.getElementById("modal").classList.add("open");document.getElementById("x").onclick=close_;
 }
@@ -240,6 +247,7 @@ function draw(){var W=g.parentNode.clientWidth;if(!W)return;var h1=document.quer
    if(gr=="lfB")back+=el;else front+=el}})});
  g.style.height=(H+40)+"px";g.setAttribute("viewBox","0 0 "+W+" "+(H+40));g.innerHTML=out+back+front}
 draw();try{new ResizeObserver(draw).observe(g.parentNode)}catch(e){window.addEventListener("resize",draw)}window.addEventListener("load",draw)})();
+setInterval(function(){if(!document.getElementById('modal').classList.contains('open'))render()},60000);
 </script>
 </body>
 </html>
