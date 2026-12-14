@@ -230,7 +230,9 @@ var R=[
 {n:"Baron’s Pub",z:"SF",m:"https://suffolk.baronspub.com/specials",l:"Downtown Suffolk",a:"185 N Main St, Suffolk VA 23434",ph:"(757) 934-3100",t:[["Mon","5–9 PM"],["Tue","5–9 PM"],["Wed","11 AM–midnight (burger special)"],["Thu","5–9 PM"],["Fri","4–6 PM"],["Sat","5–9 PM"],["Sun","11 AM–9 PM"]],s:["Monday: wing night, 10 wings for $10; $8 martinis","Tuesday: tacos $2.50 hard shell, $3.50 soft shell, $4.50 buffalo chicken or blackened mahi, $4.99 crispy pork belly; $8 margaritas; $4 Modelo pints; $3 Corona, Corona Light or Dos Equis bottles","Wednesday: $9 Baron Burgers and $2 off any other burger","Thursday: all pints $4; 1 lb steamed shrimp $15, fried or blackened $16; large 1-topping pizza $16 (dine-in)","Friday: Old Fashioned Fridays, Buffalo Trace Old Fashioned $10","Saturday: $8 Moscow Mules","Sunday: all Crushes $8 (11 AM–9 PM); $4 Bloody Marys and $4 mimosas (11 AM–4 PM)"]},
 {n:"Crust & Cork",z:"SF",m:"https://www.instagram.com/crustandcorksuffolk/",l:"Downtown Suffolk",a:"100 E Constance Rd (Hilton Garden Inn Suffolk Riverfront), Suffolk VA 23434",t:[["Mon-Sun","4–6 PM"]],s:["20% off appetizers","25% off draft beers","$2 off house wine"]},
 {n:"Plaza Azteca",z:"SF",m:"https://plazaazteca.com/location-virginia-plaza-azteca-suffolk/",l:"North Main St",a:"1467 N Main St, Suffolk VA 23434",ph:"(757) 925-1222",t:[["Mon-Sun","3–7:30 PM"]],s:["$3 bottled beer, any brand"]},
-{n:"Mason’s Grill & Smokehouse",z:"SF",m:"https://www.facebook.com/MasonsVA",l:"Burnetts Way (Route 10)",a:"148 Burnetts Way Suite 112, Suffolk VA 23434",ph:"(757) 539-2467",t:[["Mon-Sun","11 AM–6 PM (Happy Time)"]],s:["$1 off select drinks"]}
+{n:"Mason’s Grill & Smokehouse",z:"SF",m:"https://www.facebook.com/MasonsVA",l:"Burnetts Way (Route 10)",a:"148 Burnetts Way Suite 112, Suffolk VA 23434",ph:"(757) 539-2467",t:[["Mon-Sun","11 AM–6 PM (Happy Time)"]],s:["$1 off select drinks"]},
+{n:"County Grill & Smokehouse (Yorktown)",z:"YT",m:"https://order.toasttab.com/online/county-grill-yorktown",l:"Kiln Creek Center (Route 17)",a:"1215 George Washington Memorial Hwy, Yorktown VA 23693",ph:"(757) 591-0600",t:[["Mon","All day ($5 Mule Monday)"]],s:["$5 mules: Moscow, Mexican, Cranberry Orange, Irish, Kentucky, Caribbean, Gin"]},
+{n:"YROC Coastal Bar & Grill",z:"GL",m:"https://yrocbarandgrill.com/specials/",l:"Gloucester Point (York River Yacht Haven)",a:"8109 Yacht Haven Rd, Gloucester Point VA 23062",ph:"(804) 792-1511",t:[["Mon-Fri","11 AM–6 PM"]],s:["$5 crushes: Orange, Creamsicle, Baja","$6 wines: Pinot Grigio, Hess Chardonnay, Uppercut Cabernet Sauvignon","$6 drinks: Spicy Mango Margarita, Shipwreck, Dark & Tropical Stormy","$7.50 drafts (22 oz pours)","$8 apps: Baked Bruschetta, Mac ’n’ Cheese Egg Rolls, Wagyu Meatball, Cheese Curds","$10 apps: Bangin’ Shrimp, Thai Chili Calamari, Cheesesteak Egg Rolls, Sautéed Mussels","25¢ steamed shrimp; $1 local oysters"]}
 ];
 var WG=[
 ];
@@ -240,7 +242,7 @@ function ini(n){var w=n.replace(/[’']s\b/g,"").split(/[\s&·]+/).filter(functi
 function maplink(a){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a)}
 function glink(x){return"https://www.google.com/search?q="+encodeURIComponent(x.n+" "+x.a+" reviews")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var day=D[(new Date().getDay()+6)%7],area="ALL",ZN={VB:"Virginia Beach",NF:"Norfolk",CH:"Chesapeake",PS:"Portsmouth",SF:"Suffolk",NN:"Newport News",HM:"Hampton",PQ:"Poquoson",WB:"Williamsburg",YT:"Yorktown"};
+var day=D[(new Date().getDay()+6)%7],area="ALL",ZN={VB:"Virginia Beach",NF:"Norfolk",CH:"Chesapeake",PS:"Portsmouth",SF:"Suffolk",NN:"Newport News",HM:"Hampton",PQ:"Poquoson",WB:"Williamsburg",YT:"Yorktown",GL:"Gloucester"};
 function photo(x){return'<div class="ph" style="'+grad(x.n)+'">'+esc(ini(x.n))+'</div>'}
 function gq(x){var n=x.n.replace(/\s*\(.*?\)/g,"");return x.g[2]||(x.a.toLowerCase().indexOf(n.toLowerCase().slice(0,6))==0?x.a:n+", "+x.a)}
 function badge(x){return x.g?'<span class="gr" role="link" tabindex="0" data-g="'+esc(maplink(gq(x)))+'" title="'+esc(x.g[1])+' Google reviews">★ '+x.g[0]+'</span>':''}
@@ -251,7 +253,7 @@ function nowTag(){return'<span class="now" title="Happening now">🚨 Now</span>
 function card(x,id,time){return'<button class="card" data-i="'+id+'">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+'<div class="time">'+esc(time)+(day==tday()&&liveNow(time)?nowTag():'')+'</div><div class="pv">'+esc(x.s[0])+'</div></div>'+badge(x)+'</button>'}
 function render(){
  var h='';
- ["VB","NF","CH","PS","SF","NN","HM","PQ","WB","YT"].forEach(function(z){
+ ["VB","NF","CH","PS","SF","NN","HM","PQ","WB","YT","GL"].forEach(function(z){
   if(area!="ALL"&&area!=z)return;
   var items=[],live=day==tday();R.forEach(function(x,i){if(x.z==z&&x.d[day])items.push({on:live&&liveNow(x.d[day]),n:x.n,h:card(x,i,x.d[day])})});items=items.filter(function(o){return o.on}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).concat(items.filter(function(o){return!o.on})).map(function(o){return o.h});
   h+='<h2>'+ZN[z]+' · '+FULL[day]+'</h2>'+(items.length?'<div class="grid">'+items.join("")+'</div>':'<div class="empty">'+(R.some(function(x){return x.z==z})?'No confirmed specials for this day.':'No confirmed happy hours here yet. Know one? Use “Add a restaurant” at the bottom.')+'</div>');
@@ -271,7 +273,7 @@ function open_(id){
 }
 function close_(){document.getElementById("modal").classList.remove("open")}
 document.getElementById("days").innerHTML=D.map(function(k){return'<button class="day" role="tab" data-d="'+k+'">'+FULL[k]+'</button>'}).join("");
-document.getElementById("areas").innerHTML=[["ALL","All areas"],["VB","Virginia Beach"],["NF","Norfolk"],["CH","Chesapeake"],["PS","Portsmouth"],["SF","Suffolk"],["NN","Newport News"],["HM","Hampton"],["PQ","Poquoson"],["WB","Williamsburg"],["YT","Yorktown"]].map(function(a){return'<button class="area" data-a="'+a[0]+'">'+a[1]+'</button>'}).join("");
+document.getElementById("areas").innerHTML=[["ALL","All areas"],["VB","Virginia Beach"],["NF","Norfolk"],["CH","Chesapeake"],["PS","Portsmouth"],["SF","Suffolk"],["NN","Newport News"],["HM","Hampton"],["PQ","Poquoson"],["WB","Williamsburg"],["YT","Yorktown"],["GL","Gloucester"]].map(function(a){return'<button class="area" data-a="'+a[0]+'">'+a[1]+'</button>'}).join("");
 document.addEventListener("click",function(e){
  if(e.target.id=="modal")return close_();
  var g=e.target.closest("[data-g]");if(g){e.stopPropagation();window.open(g.dataset.g,"_blank","noopener");return}
