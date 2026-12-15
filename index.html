@@ -236,9 +236,10 @@ var R=[
 {n:"YROC Coastal Bar & Grill",z:"GL",m:"https://yrocbarandgrill.com/specials/",l:"Gloucester Point (York River Yacht Haven)",a:"8109 Yacht Haven Rd, Gloucester Point VA 23062",ph:"(804) 792-1511",t:[["Mon-Fri","11 AM–6 PM"]],s:["$5 crushes: Orange, Creamsicle, Baja","$6 wines: Pinot Grigio, Hess Chardonnay, Uppercut Cabernet Sauvignon","$6 drinks: Spicy Mango Margarita, Shipwreck, Dark & Tropical Stormy","$7.50 drafts (22 oz pours)","$8 apps: Baked Bruschetta, Mac ’n’ Cheese Egg Rolls, Wagyu Meatball, Cheese Curds","$10 apps: Bangin’ Shrimp, Thai Chili Calamari, Cheesesteak Egg Rolls, Sautéed Mussels","25¢ steamed shrimp; $1 local oysters"]}
 ];
 var WG=[
+{n:"County Grill & Smokehouse (Yorktown)",z:"YT",l:"Kiln Creek Center (Route 17)",a:"1215 George Washington Memorial Hwy, Yorktown VA 23693",t:[["Tue-Fri","4–7 PM"]]},
 {n:"Bay Haven Grille",z:"YT",l:"Route 17",a:"6500 George Washington Memorial Hwy, Yorktown VA 23692",t:[["Mon-Sun","5–8 PM"]]}
 ];
-R.forEach(function(x){x.d={};x.t.forEach(function(p){ex(p[0]).forEach(function(k){if(!x.d[k])x.d[k]=p[1]})})});
+R.concat(WG).forEach(function(x){x.d={};x.t.forEach(function(p){ex(p[0]).forEach(function(k){if(!x.d[k])x.d[k]=p[1]})})});
 function grad(n){return"background:var(--accent)"}
 function ini(n){var w=n.replace(/[’']s\b/g,"").split(/[\s&·]+/).filter(function(t){return t&&!/^(the|in|at|of|by|and|on)$/i.test(t)});if(/^[A-Z]{2,4}$/.test(w[0]))return w[0];return(w[0][0]+(w[1]?w[1][0]:"")).toUpperCase()}
 function maplink(a){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a)}
@@ -253,7 +254,7 @@ function hm(h,m,ap){h=+h;m=+(m||0);ap=(ap||"").toUpperCase();if(ap=="PM"&&h<12)h
 function liveNow(t){if(!t)return false;var n=new Date(),c=n.getHours()*60+n.getMinutes();if(/all day/i.test(t))return true;var re=/(\d{1,2})(?::(\d\d))?\s*(AM|PM)?\s*[–-]\s*(close|\d{1,2})(?::(\d\d))?\s*(AM|PM)?/gi,m;while((m=re.exec(t))){var sa=m[3]||m[6]||"PM",ea=m[6]||m[3]||"PM",s=hm(m[1],m[2],sa),e=/close/i.test(m[4])?1440:hm(m[4],m[5],ea);if(!m[3]&&s>e&&ea=="PM")s=hm(m[1],m[2],"AM");if(e<=s)e+=1440;if(c>=s&&c<e)return true}return false}
 function nowTag(){return'<span class="now" title="Happening now">🚨 Now</span>'}
 function card(x,id,time){return'<button class="card" data-i="'+id+'">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+'<div class="time">'+esc(time)+(day==tday()&&liveNow(time)?nowTag():'')+'</div><div class="pv">'+esc(x.s[0])+'</div></div>'+badge(x)+'</button>'}
-function nlcard(x){return'<div class="card nl">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+x.t.map(function(p){return'<div class="time">'+esc(p[0].replace(/-/g,"–")+" · "+p[1])+'</div>'}).join("")+'</div>'+badge(x)+'</div>'}
+function nlcard(x){return'<div class="card nl">'+photo(x)+'<div class="body"><div class="nm">'+esc(x.n)+'</div>'+(x.l?'<div class="loc">'+esc(x.l)+'</div>':'')+'<div class="time">'+esc(x.d[day])+'</div>'+'</div>'+badge(x)+'</div>'}
 function render(){
  var h='';
  ["VB","NF","CH","PS","SF","NN","HM","PQ","WB","YT","GL"].forEach(function(z){
@@ -261,7 +262,7 @@ function render(){
   var items=[],live=day==tday();R.forEach(function(x,i){if(x.z==z&&x.d[day])items.push({on:live&&liveNow(x.d[day]),n:x.n,h:card(x,i,x.d[day])})});items=items.filter(function(o){return o.on}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).concat(items.filter(function(o){return!o.on})).map(function(o){return o.h});
   h+='<h2>'+ZN[z]+' · '+FULL[day]+'</h2>'+(items.length?'<div class="grid">'+items.join("")+'</div>':'<div class="empty">'+(R.some(function(x){return x.z==z})?'No confirmed specials for this day.':'No confirmed happy hours here yet. Know one? Use “Add a restaurant” at the bottom.')+'</div>');
  });
- var w=[];WG.filter(function(x){return area=="ALL"||area==x.z}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).forEach(function(x){w.push(nlcard(x))});
+ var w=[];WG.filter(function(x){return(area=="ALL"||area==x.z)&&x.d[day]}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).forEach(function(x){w.push(nlcard(x))});
  if(w.length)h+='<h2 class="nlh">No specials listed</h2><div class="grid">'+w.join("")+'</div>';
  document.getElementById("list").innerHTML=h;
  document.querySelectorAll(".day").forEach(function(b){b.setAttribute("aria-selected",b.dataset.d==day)});
