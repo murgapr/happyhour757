@@ -263,7 +263,7 @@ function render(){
   h+='<h2>'+ZN[z]+' · '+FULL[day]+'</h2>'+(items.length?'<div class="grid">'+items.join("")+'</div>':'<div class="empty">'+(R.some(function(x){return x.z==z})?'No confirmed specials for this day.':'No confirmed happy hours here yet. Know one? Use “Add a restaurant” at the bottom.')+'</div>');
  });
  var w=[];WG.filter(function(x){return(area=="ALL"||area==x.z)&&x.d[day]}).sort(function(p,q){return p.n.localeCompare(q.n,"en",{sensitivity:"base"})}).forEach(function(x){w.push(nlcard(x))});
- if(w.length)h+='<h2 class="nlh">No specials listed</h2><div class="grid">'+w.join("")+'</div>';
+ if(w.length)h+='<h2 class="nlh">Specials not listed</h2><div class="grid">'+w.join("")+'</div>';
  document.getElementById("list").innerHTML=h;
  document.querySelectorAll(".day").forEach(function(b){b.setAttribute("aria-selected",b.dataset.d==day)});
  document.querySelectorAll(".area").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.a==area)});
